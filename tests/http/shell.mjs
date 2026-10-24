@@ -1,9 +1,11 @@
 import { createServer, request } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
+import { validatePackFixture } from './isolation.mjs';
 const upstream = new URL(process.env.STICKER_HTTP_ORIGIN ?? 'http://invalid');
 if (upstream.protocol !== 'http:' || upstream.hostname !== '127.0.0.1' || !upstream.port || upstream.username || upstream.password || upstream.pathname !== '/') throw Error('Explicit isolated loopback STICKER_HTTP_ORIGIN required');
-if (process.env.STICKER_TEST_DATABASE_URI !== 'postgresql://sticker_test:test@127.0.0.1:55473/sticker_test') throw Error('Isolated database confirmation required');
+if (process.env.STICKER_HTTP_PACK_ADMIN === '1') await validatePackFixture(upstream);
+else if (process.env.STICKER_TEST_DATABASE_URI !== 'postgresql://sticker_test:test@127.0.0.1:55473/sticker_test') throw Error('Isolated database confirmation required');
 const root = resolve('../privchat-application-front/apps/shell/out');
 await stat(`${root}/index.html`);
 const mime={'.html':'text/html','.txt':'text/plain','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon'};

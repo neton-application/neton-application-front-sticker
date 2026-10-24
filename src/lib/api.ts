@@ -13,10 +13,23 @@ export interface Pack {
   stickers: Sticker[];
   coverId: string | null;
   createdAt: number;
+  coverImageUrl: string | null;
+  defaultInstall: 0 | 1;
 }
 export interface Sticker { stickerId: string; key: string; emoji: string; width: number; height: number; mimeType: string; size: number; imageUrl: string }
 export type AuthorInput = Omit<Author, "id"> & { id?: string };
-export type PackInput = Pick<Pack, "packId" | "authorId" | "name" | "version"> & { id?: string };
+export type PackInput = Pick<Pack, "packId" | "authorId" | "name" | "version" | "defaultInstall"> & { id?: string };
+export function packInput(pack?: Pack): PackInput {
+  return pack
+    ? { id: pack.id, packId: pack.packId, authorId: pack.authorId, name: pack.name, version: pack.version, defaultInstall: pack.defaultInstall }
+    : { packId: "", authorId: "", name: {}, version: 1, defaultInstall: 0 };
+}
+
+// Admin DTOs return only this private resource route. Never forward cookies to arbitrary cover URLs.
+export function coverResourceId(url: string): string | null {
+  const match = /^\/admin\/sticker\/resource\/get\/([1-9][0-9]*)$/.exec(url);
+  return match?.[0] === url ? match[1] : null;
+}
 export type PackAction = "publish" | "offline" | "delete";
 export const root = "/admin/sticker";
 export const keys = { authors: ["sticker", "authors"] as const, packs: ["sticker", "packs"] as const };
@@ -50,13 +63,14 @@ export function canAct(pack: Pack, action: PackAction) {
   return pack.publicationState === 1;
 }
 
-export interface UploadInput { mode: "import" | "make"; authorId: string; file: File; packId?: string; name?: Record<string, string>; version?: number; key?: string }
+export interface UploadInput { mode: "import" | "make"; authorId: string; file: File; packId?: string; name?: Record<string, string>; version?: number; key?: string; defaultInstall?: 0 | 1 }
 export function draftBody(input: UploadInput): FormData {
   const body = new FormData();
   body.set("file", input.file); body.set("authorId", input.authorId.trim());
   if (input.mode === "make") {
     body.set("packId", input.packId ?? ""); body.set("name", JSON.stringify(input.name));
     body.set("version", String(input.version)); body.set("key", input.key ?? "");
+    body.set("defaultInstall", String(input.defaultInstall ?? 0));
   }
   return body;
 }

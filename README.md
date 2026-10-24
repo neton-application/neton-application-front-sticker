@@ -1,5 +1,32 @@
 # PrivChat sticker admin frontend
 
+## V005 Browser Closure (2026-10-24)
+
+Final current-source gates passed: module typecheck, 11 unit tests, module build,
+4 isolation tests (`pnpm test:http:isolation`), complete stub browser suite, and
+both real component and rebuilt production-shell browser flows. Each real flow
+captures 16 mutation responses and checks 30 exact denials (10 admin write routes
+times read-only403/account401/refresh401), plus missing-CSRF denial, historical
+original bytes, and read-only author/pack UI after rows have loaded.
+
+The fixture is an independently created V005 PostgreSQL DB and the frozen backend
+kexe on **55488**, not shared catalog55481 or old frontend55480. The harness
+requires matching private handoff origin/database and refuses shared55479/55481.
+Publication-policy assertions now wait for actual visibility without removing the
+value assertion; real save helpers wait for mutation responses. Successful empty
+draft/unreferenced-author deletion and referenced-author refusal are exercised.
+
+Receipt: ignored `output/closure-v005/report.json`; full logs and screenshots are
+retained there and under `/tmp/sticker-admin-closure.zIQpSi`. Earlier reports are
+historical. Real shared realm/RBAC and generated production routes are used with
+explicit backend fixture identities; this does not prove production login/MFA,
+session revocation or mobile behavior. No Apple packs or account install changes.
+
+The shell's frozen-version local dependency snapshots needed an offline refresh
+and generated-link repair, recorded with hashes. Default Turbopack build then
+passed for 97 pages; shell product sources and lockfile stayed unchanged. Its
+build emitted a Next security-upgrade advisory; no dependency upgrade was made.
+
 Admin-only module assembled by privchat-application-front. Reuses front-contract,
 front-kit, front-runtime, generated manifest registry and zh-CN/en-US catalogs.
 No backend changes, customer upload entry points or production mock data.
@@ -12,7 +39,8 @@ Missing APIs display errors and never become successful empty data.
 See API_CONTRACT.md for current backend alignment and remaining acceptance gates.
 Backend seeds must provide menus and permissions. Shell registration grants none.
 
-Checks: `pnpm install`, `pnpm typecheck`, `pnpm test`; in the shell distribution,
+Checks: `pnpm install`, `pnpm typecheck`, `pnpm test`, `pnpm build` (module-only
+production ESM bundles in ignored output/build); in the shell distribution,
 `pnpm install`, `pnpm typecheck`, `pnpm build`. Tests use stubbed HTTP transport to
 verify contracts; they are not evidence of backend business acceptance.
 
@@ -24,6 +52,54 @@ components but supplies explicit HTTP stubs. It verifies PNG/ZIP multipart,
 failure-preserved forms, permission-gated requests, draft/publish/offline UI,
 and Blob preview/release. It is NOT real backend E2E. Screenshots and logs are
 under ignored output/browser. The check runner uses npx @playwright/cli.
+
+## Independent Pack Administration (2026-10-24)
+
+The production pack page consumes `coverImageUrl` and integer `defaultInstall`
+from the existing backend PackDto. Each row displays its own authenticated
+cover, name, count and default/opt-in policy. Draft edits preserve 0/1, new drafts
+default to 0, and image creation sends the chosen integer in multipart form.
+ZIP import leaves `default_install` parsing to the server; no competing form
+override is sent. Refresh, edit and publication confirmation show the persisted
+metadata. All prior permissions, lifecycle rules and image constraints remain.
+
+The 21-pack Apple catalog defaults only Smileys & Emotion (171 stickers);
+the other 20 independent packs are opt-in. The UI does not implement account
+installation state, seed data or a new consumer upload route.
+
+Module typecheck, 11 unit/transport tests and module production build passed.
+The expanded browser harness exercises real components with explicit HTTP stubs:
+cover authentication/Blob cleanup, default flag retention/toggling, opt-in
+creation, ZIP-result consumption, saved-policy publication, failed-form retention,
+independent rows, missing/failed covers with retry, and read-only permissions.
+Logs are under ignored output/pack-admin. These are not real-backend acceptance.
+The real-HTTP harness additionally checks ZIP `default_install:1`, private cover
+routes, unchanged edits, explicit 1 -> 0 -> 1 integer persistence and publication
+of the imported policy. These assertions passed against McClintock's separate
+disposable backend on 127.0.0.1:55480 and its V004-migrated PostgreSQL database on
+55476. Historical image bytes remained identical after taking the image pack
+offline. Read-only writes returned 403; account/refresh identities and cookie
+writes without CSRF returned 401. Invalid ZIP and referenced-author deletion
+were rejected with forms retained. Expected browser HTTP errors include the
+initial unauthenticated session probe (401) and the two deliberate invalid-ZIP
+and referenced-author deletion failures (400), not a hidden successful fallback.
+
+Current evidence: ignored output/pack-admin/report.json, http-evidence.json and
+http-check.log; browser screenshots under output/http. No catalog/iOS host or
+its accounts were touched. This proves actual production module routes/storage
+and shared auth/RBAC with backend-issued fixture identities, not production
+login/MFA, mobile installation behavior or full shell navigation. The older
+2026-10-21 evidence below is separate historical acceptance.
+
+For McClintock's separate frontend validation host (never the clean catalog/iOS
+host on 55479), explicitly set `STICKER_HTTP_PACK_ADMIN=1`,
+`STICKER_HTTP_ORIGIN=http://127.0.0.1:55480`, and `STICKER_TEST_DATABASE_URI` to
+the handed-off disposable `sticker_packs_*` database on 127.0.0.1:55476. Start
+`pnpm test:http`, generate fresh fixtures with `pnpm test:http:fixtures`, then
+run `pnpm test:http:check` with `STICKER_HTTP_CREDENTIALS_FILE` set to the handed-off
+0600 `/tmp/sticker-packs.*/.../handoff-*` file. The checker verifies its origin,
+does not print tokens, closes its browser, and removes temporary cookie state.
+This opt-in does not relax the historical host's separate database safety gate.
 
 ## Isolated real HTTP acceptance
 

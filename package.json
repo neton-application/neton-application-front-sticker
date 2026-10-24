@@ -10,11 +10,13 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "build": "esbuild src/manifest.ts src/pages/*.tsx src/locales/*.ts --bundle --packages=external --outdir=output/build --format=esm --platform=browser --minify",
     "test": "tsx --test tests/*.test.ts",
     "test:browser": "node tests/browser/serve.mjs",
     "test:browser:check": "node tests/browser/check.mjs",
     "test:http": "node tests/http/serve.mjs",
     "test:http:fixtures": "node tests/http/fixtures.mjs",
+    "test:http:isolation": "node --test tests/http/isolation.test.mjs",
     "test:http:check": "node tests/http/check.mjs",
     "test:http:shell": "node tests/http/shell.mjs"
   },

@@ -11,7 +11,7 @@ const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(16,0); ihdr.writeUInt32BE(16,4
 const pixels = Buffer.alloc(16*(1+16*4)); for(let y=0;y<16;y++) for(let x=0;x<16;x++) { const i=y*65+1+x*4; pixels[i]=32;pixels[i+1]=130;pixels[i+2]=200;pixels[i+3]=255; }
 const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]);
 await writeFile(`${dir}/cover.png`,png); await writeFile(`${dir}/smile.png`,png);
-await writeFile(`${dir}/manifest.json`, JSON.stringify({pack_id:packId,name:{en:'HTTP ZIP pack'},author,version:1,cover:'cover.png',stickers:[{key:'smile',file:'smile.png',width:16,height:16}]}));
+await writeFile(`${dir}/manifest.json`, JSON.stringify({pack_id:packId,name:{en:'HTTP ZIP pack'},author,version:1,cover:'cover.png',default_install:1,stickers:[{key:'smile',file:'smile.png',width:16,height:16}]}));
 execFileSync('zip',['-q',`${dir}/${packId}.zip`,'manifest.json','cover.png','smile.png'],{cwd:dir});
 await writeFile(`${dir}/run.json`,JSON.stringify({author,packId,image:`${dir}/smile.png`,zip:`${dir}/${packId}.zip`,singlePackId:`http-image-${suffix}`},null,2));
 console.log(`Generated isolated HTTP fixture metadata: ${dir}/run.json`);

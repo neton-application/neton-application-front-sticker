@@ -2,9 +2,13 @@ import { build } from 'esbuild';
 import { createServer, request } from 'node:http';
 import { mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { validatePackFixture } from './isolation.mjs';
 const upstream = new URL(process.env.STICKER_HTTP_ORIGIN ?? 'http://invalid');
 if (upstream.protocol !== 'http:' || upstream.hostname !== '127.0.0.1' || !upstream.port || upstream.username || upstream.password || upstream.pathname !== '/') throw Error('Set STICKER_HTTP_ORIGIN to the explicitly prepared isolated http://127.0.0.1:PORT host. No default/remote backend allowed.');
-if (process.env.STICKER_TEST_DATABASE_URI !== 'postgresql://sticker_test:test@127.0.0.1:55473/sticker_test') throw Error('Explicit isolated STICKER_TEST_DATABASE_URI acknowledgement required; confirm backend uses it too.');
+const legacyDatabase = process.env.STICKER_TEST_DATABASE_URI === 'postgresql://sticker_test:test@127.0.0.1:55473/sticker_test';
+let packDatabase = false;
+if (process.env.STICKER_HTTP_PACK_ADMIN === '1') { await validatePackFixture(upstream); packDatabase = true; }
+if (!legacyDatabase && !packDatabase) throw Error('Explicit known disposable database acknowledgement required; confirm backend uses it too.');
 const dir = resolve('output/http'); await mkdir(dir, { recursive: true });
 await build({ entryPoints: ['tests/http/app.tsx'], bundle: true, outfile: `${dir}/app.js`, jsx: 'automatic', define: { 'process.env': '{"NODE_ENV":"development"}' } });
 const assets = resolve('../privchat-application-front/apps/shell/out/_next/static/chunks');
