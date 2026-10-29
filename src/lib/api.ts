@@ -1,6 +1,6 @@
 import { apiFetch, apiWrite } from "@neton/application-front-runtime/client";
 
-// Wire contract: privchat-application-module-sticker/docs/API.md.
+// Wire contract: neton-application-module-sticker/docs/API.md.
 export interface PageData<T> { list: T[]; total: number; page: number; size: number; totalPages: number }
 export interface Author { id: string; name: string; bio: string; status: 0 | 1 }
 export interface Pack {

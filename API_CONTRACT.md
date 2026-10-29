@@ -13,7 +13,7 @@ button hiding. The private fixture handoff must match the exact DB and origin;
 shared catalog ports55479/55481 are rejected before any write. See the current
 `output/closure-v005/report.json` receipt and README for evidence/exclusions.
 
-Aligned with `../privchat-application-module-sticker/docs/API.md` and James's
+Aligned with `../neton-application-module-sticker/docs/API.md` and James's
 2026-10-21 coordination: PackDto uses `publicationState:1|2|3`; author status
 remains 0/1. This file records frontend integration, not backend acceptance.
 
