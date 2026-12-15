@@ -18,8 +18,8 @@ importers:
         specifier: file:../../Neton/neton-application-front/packages/front-runtime
         version: file:../../Neton/neton-application-front/packages/front-runtime(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       '@neton/application-front-workspace':
-        specifier: file:../../Neton/neton-application-front/packages/front-workspace
-        version: file:../../Neton/neton-application-front/packages/front-workspace(react@19.3.1)
+        specifier: file:../neton-application-front-workspace
+        version: file:../neton-application-front-workspace(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.104.2
         version: 5.104.5(@types/react@19.3.0)(react@19.3.1)
@@ -236,8 +236,8 @@ packages:
       '@tanstack/react-query': ^5.0.0
       react: ^19.0.0
 
-  '@neton/application-front-workspace@file:../../Neton/neton-application-front/packages/front-workspace':
-    resolution: {directory: ../../Neton/neton-application-front/packages/front-workspace, type: directory}
+  '@neton/application-front-workspace@file:../neton-application-front-workspace':
+    resolution: {directory: ../neton-application-front-workspace, type: directory}
     peerDependencies:
       react: ^19.2.0
 
@@ -1200,7 +1200,7 @@ snapshots:
       '@tanstack/react-query': 5.104.5(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
 
-  '@neton/application-front-workspace@file:../../Neton/neton-application-front/packages/front-workspace(react@19.3.1)':
+  '@neton/application-front-workspace@file:../neton-application-front-workspace(react@19.3.1)':
     dependencies:
       react: 19.3.1
 

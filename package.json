@@ -24,7 +24,7 @@
     "@neton/application-front-contract": "file:../../Neton/neton-application-front/packages/front-contract",
     "@neton/application-front-kit": "file:../../Neton/neton-application-front/packages/front-kit",
     "@neton/application-front-runtime": "file:../../Neton/neton-application-front/packages/front-runtime",
-    "@neton/application-front-workspace": "file:../../Neton/neton-application-front/packages/front-workspace",
+    "@neton/application-front-workspace": "file:../neton-application-front-workspace",
     "@tanstack/react-query": "^5.104.2",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
