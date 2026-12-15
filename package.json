@@ -21,9 +21,9 @@
     "test:http:shell": "node tests/http/shell.mjs"
   },
   "devDependencies": {
-    "@neton/application-front-contract": "file:../../Neton/neton-application-front/packages/front-contract",
-    "@neton/application-front-kit": "file:../../Neton/neton-application-front/packages/front-kit",
-    "@neton/application-front-runtime": "file:../../Neton/neton-application-front/packages/front-runtime",
+    "@neton/application-front-contract": "file:../neton-application-front/packages/front-contract",
+    "@neton/application-front-kit": "file:../neton-application-front/packages/front-kit",
+    "@neton/application-front-runtime": "file:../neton-application-front/packages/front-runtime",
     "@neton/application-front-workspace": "file:../neton-application-front-workspace",
     "@tanstack/react-query": "^5.104.2",
     "@types/node": "^26.6.5",
